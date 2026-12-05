@@ -392,7 +392,7 @@ button {
 
 .hero {
   display: grid;
-  grid-template-columns: 1.02fr 0.98fr;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
   gap: 52px;
   align-items: center;
   max-width: 1220px;
@@ -491,6 +491,12 @@ button {
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: #4c7868;
+}
+
+.hero > *,
+.hero-art,
+.art-card {
+  min-width: 0;
 }
 
 .hero-art {
@@ -2396,7 +2402,7 @@ button {
   }
 
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 38px;
     padding: 42px 20px 44px;
   }
