@@ -6,7 +6,7 @@ SokeriTune replays 14–30 days of CGM history through a pharmacokinetic insulin
 
 [**Open the simulator →**](https://erdalbirinci.github.io/SokeriTune/) · No account · No uploads · No backend
 
-![SokeriTune landing page](docs/screenshots/01-landing.png)
+![SokeriTune landing page](docs/screenshots/01-landing.webp)
 
 <p align="center">
   <img alt="React" src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" />
@@ -70,31 +70,31 @@ The result is a comparison you can inspect day by day, not a black-box score.
 
 | The problem | The method |
 | --- | --- |
-| ![Why ratios drift](docs/screenshots/02-landing-features.png) | ![The model and safety](docs/screenshots/08-method.png) |
+| ![Why ratios drift](docs/screenshots/02-landing-features.webp) | ![The model and safety](docs/screenshots/08-method.webp) |
 
 The landing page is a light, ivory-and-green editorial layout: a serif display face, a live demo chart built by the real engine, and an honest section on what the model cannot know.
 
-![Autotune showcase](docs/screenshots/07-showcase.png)
+![Autotune showcase](docs/screenshots/07-showcase.webp)
 
 ### Simulator
 
-![Baseline simulator](docs/screenshots/03-simulator.png)
+![Baseline simulator](docs/screenshots/03-simulator.webp)
 
 The baseline state: the recorded median day, the five headline metrics, the settings rail and the day strip. At unchanged settings the counterfactual lands on the recording — the residual guarantees it.
 
-![Scenario comparison](docs/screenshots/04-scenario.png)
+![Scenario comparison](docs/screenshots/04-scenario.webp)
 
 After applying an autotune proposal, the same day is replayed with ISF 46.1 and ICR 8.7. Time in range moves from 67.3% to 85.9%, time above 180 falls by 19.8 points, and time below 70 rises by 1.2 points — a trade the objective deliberately weighs.
 
 ### Autotune
 
-![Autotune results](docs/screenshots/05-autotune.png)
+![Autotune results](docs/screenshots/05-autotune.webp)
 
 The result panel shows the proposed ISF, ICR and basal total, the projected TIR/TBR/TAR, and the number of scenarios evaluated. It sits above a method card that explains the model in plain language.
 
 ### Import
 
-![Import dialog](docs/screenshots/06-import.png)
+![Import dialog](docs/screenshots/06-import.webp)
 
 Drop files, or browse. The dialog reports how many readings, carb entries and boluses were found, plus any warnings, before anything is applied.
 
