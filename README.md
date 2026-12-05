@@ -233,6 +233,7 @@ Vite prints a local URL. The app is served under the `/SokeriTune/` base path us
 | `bun run build` | Type-check with `tsc -b`, then build to `dist/` |
 | `bun run preview` | Serve the production build locally |
 | `bun run typecheck` | Type-check without emitting |
+| `bun run test` | Run the engine, metrics and importer tests |
 
 ### Stack
 
@@ -278,7 +279,7 @@ docs/screenshots/       README images
 
 ## Deployment
 
-The site is a static build hosted on GitHub Pages. Pushing to `main` triggers `.github/workflows/deploy.yml`, which installs with Bun, builds with Vite, uploads `dist/` and deploys through the Pages action.
+The site is a static build hosted on GitHub Pages. Pushing to `main` triggers `.github/workflows/deploy.yml`, which installs with Bun, runs the test suite, builds with Vite, uploads `dist/` and deploys through the Pages action. A final smoke job fetches the live URL, waits for the freshly built bundle hash to appear, checks the HTML title, downloads the main JS bundle and verifies it is served with the simulator code.
 
 ```yaml
 permissions:

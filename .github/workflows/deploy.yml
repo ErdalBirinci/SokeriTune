@@ -15,8 +15,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  test:
+    name: Test
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run tests
+        run: bun test
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      bundle: ${{ steps.bundle.outputs.name }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -32,6 +55,10 @@ jobs:
       - name: Build
         run: bun run build
 
+      - name: Record main bundle
+        id: bundle
+        run: echo "name=$(basename "$(ls dist/assets/*.js | head -1)")" >> "$GITHUB_OUTPUT"
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
@@ -41,12 +68,65 @@ jobs:
           path: dist
 
   deploy:
-    needs: build
+    name: Deploy
+    needs: [build, test]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  smoke:
+    name: Smoke test live site
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check live URL and main JS bundle
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          EXPECTED_BUNDLE: ${{ needs.build.outputs.bundle }}
+        run: |
+          set -euo pipefail
+          base="${PAGE_URL%/}/"
+          probe="${base}?smoke=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          asset=""
+
+          # Wait for the deployment to serve the bundle this run just built.
+          for attempt in $(seq 1 20); do
+            code=$(curl -sS -o index.html -w '%{http_code}' "$probe" || echo "000")
+            if [ "$code" = "200" ]; then
+              current=$(grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' index.html | head -1 || true)
+              if [ -n "$current" ] && { [ -z "$EXPECTED_BUNDLE" ] || [ "$(basename "$current")" = "$EXPECTED_BUNDLE" ]; }; then
+                asset="$current"
+                echo "Deployment visible on attempt $attempt: HTTP 200, $asset"
+                break
+              fi
+              echo "Attempt $attempt: HTTP 200, bundle ${current:-missing}, expected ${EXPECTED_BUNDLE:-any}"
+            else
+              echo "Attempt $attempt: HTTP $code"
+            fi
+            sleep 15
+          done
+
+          if [ -z "$asset" ]; then
+            echo "::error::Live site did not serve the expected bundle within 5 minutes"
+            exit 1
+          fi
+
+          grep -q '<title>SokeriTune' index.html
+          curl -fsS --retry 3 --retry-delay 5 -o app.js "${base}${asset}"
+          size=$(wc -c < app.js)
+          echo "Main bundle: $asset ($size bytes)"
+
+          if [ "$size" -le 100000 ]; then
+            echo "::error::Bundle is suspiciously small ($size bytes)"
+            exit 1
+          fi
+          grep -q 'Scenario studio' app.js
+          echo "Live smoke test passed: $base"
