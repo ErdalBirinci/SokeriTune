@@ -272,7 +272,8 @@ src/
   App.tsx               hash routing
   index.css             design tokens and layout
 docs/screenshots/       README images
-.github/workflows/      GitHub Pages deployment
+tests/                  engine, residual and importer tests, with fixtures
+.github/workflows/      test, build, deploy and smoke jobs
 ```
 
 ---

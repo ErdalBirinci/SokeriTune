@@ -1,0 +1,202 @@
+{
+  "entries": [
+    {
+      "sgv": 110,
+      "date": 1793516400000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 116,
+      "date": 1793516700000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 122,
+      "date": 1793517000000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 128,
+      "date": 1793517300000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 134,
+      "date": 1793517600000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 140,
+      "date": 1793517900000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 146,
+      "date": 1793518200000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 152,
+      "date": 1793518500000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 158,
+      "date": 1793518800000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 164,
+      "date": 1793519100000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 110,
+      "date": 1793519400000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 116,
+      "date": 1793519700000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 122,
+      "date": 1793520000000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 128,
+      "date": 1793520300000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 134,
+      "date": 1793520600000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 140,
+      "date": 1793520900000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 146,
+      "date": 1793521200000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 152,
+      "date": 1793521500000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 158,
+      "date": 1793521800000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 164,
+      "date": 1793522100000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 110,
+      "date": 1793522400000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 116,
+      "date": 1793522700000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 122,
+      "date": 1793523000000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 128,
+      "date": 1793523300000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 134,
+      "date": 1793523600000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 140,
+      "date": 1793523900000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 146,
+      "date": 1793524200000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 152,
+      "date": 1793524500000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 158,
+      "date": 1793524800000,
+      "type": "sgv"
+    },
+    {
+      "sgv": 164,
+      "date": 1793525100000,
+      "type": "sgv"
+    }
+  ],
+  "treatments": [
+    {
+      "eventType": "Meal Bolus",
+      "created_at": "2026-11-01T07:20:00.000Z",
+      "carbs": 45,
+      "insulin": 4.5
+    },
+    {
+      "eventType": "Correction Bolus",
+      "created_at": "2026-11-01T08:20:00.000Z",
+      "insulin": 1.2
+    }
+  ],
+  "profile": [
+    {
+      "defaultProfile": "Main",
+      "store": {
+        "Main": {
+          "basal": [
+            {
+              "time": "00:00",
+              "value": 0.8
+            },
+            {
+              "time": "06:00",
+              "value": 1
+            },
+            {
+              "time": "22:00",
+              "value": 0.85
+            }
+          ],
+          "sens": [
+            {
+              "time": "00:00",
+              "value": 45
+            }
+          ],
+          "carbratio": [
+            {
+              "time": "00:00",
+              "value": 10
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
