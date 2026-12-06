@@ -335,3 +335,10 @@ SokeriTune is for education and exploration. Do not change insulin doses based o
 MIT © 2026 Erdal Birinci. See [LICENSE](LICENSE).
 
 Built with React, TypeScript, Vite and one very deliberate 5-minute grid.
+
+## Regulatory status
+
+Not a certified medical device: no CE mark under Regulation (EU) 2017/745, no UKCA mark, no FDA clearance, and no clinical evaluation has been
+published. It proposes changes to ISF, ICR and basal from a pharmacokinetic model. Software that supports a dosing decision is regulated as a medical device in the EU
+(MDR Annex VIII rule 11), the UK and the US, and this project has not been certified as one. The full
+position is at <https://erdalbirinci.github.io/SokeriLabs/disclaimer.html>.
