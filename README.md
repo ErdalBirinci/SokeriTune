@@ -299,7 +299,7 @@ Hash routing keeps deep links working without server-side rewrites: `/#/app` ope
 
 - CGM files are read with the browser `File` API and parsed in memory. Nothing is sent to a server.
 - There is no account, no analytics, no telemetry and no service worker cache of your health data.
-- The only external request is the Google Fonts stylesheet used for Fraunces and Inter. No health data is included in it. For a fully offline deployment, self-host the fonts and remove the `<link>` from `index.html`.
+- There is no third-party request at all. Fraunces and Inter are self-hosted variable fonts in `src/fonts/`, covered by the SIL Open Font License notices in `public/fonts/`, so the page loads nothing from another origin.
 - Closing the tab discards the imported dataset. The app does not write it to `localStorage`.
 
 ---

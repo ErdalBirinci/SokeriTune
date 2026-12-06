@@ -465,6 +465,7 @@ export default function Landing() {
           <a href="#safety" onClick={jump('safety')}>
             Safety
           </a>
+          <a href="https://erdalbirinci.github.io/SokeriLabs/">Sokeri Labs</a>
           <span>MIT licensed</span>
         </div>
         <p className="footer-fine">

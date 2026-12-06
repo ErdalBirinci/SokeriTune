@@ -1,3 +1,22 @@
+/* Self-hosted so the offline shell never waits on fonts.googleapis.com.
+   Inter and Fraunces are variable fonts; both are served under the SIL Open Font
+   License, with the notices in public/fonts/. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('./fonts/inter-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 300 600;
+  font-display: swap;
+  src: url('./fonts/fraunces-latin.woff2') format('woff2');
+}
+
 :root {
   --paper: #f8f5ef;
   --paper-deep: #f0ebe1;
@@ -5,7 +24,7 @@
   --surface-soft: #fbf8f1;
   --ink: #122521;
   --ink-2: #31443e;
-  --muted: #71817a;
+  --muted: #64746c;
   --muted-strong: #56665f;
   --line: #e5dfd2;
   --line-strong: #d5cdbc;
@@ -490,7 +509,7 @@ button {
   font-size: 9.5px;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #4c7868;
+  color: #3f6a5b;
 }
 
 .hero > *,
@@ -989,7 +1008,7 @@ button {
 }
 
 .showcase-row em.warn {
-  color: #8b6522;
+  color: #7d5a1d;
   background: #f6ead3;
 }
 
