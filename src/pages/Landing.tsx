@@ -426,9 +426,10 @@ export default function Landing() {
             </div>
             <div>
               <p>
-                SokeriTune is an educational tool, not a medical device. It does not diagnose,
-                treat or recommend insulin doses for real use. Every projection is a model output
-                built on incomplete data.
+                SokeriTune is an educational tool, not a certified medical device — no CE mark under Regulation (EU) 2017/745, no UKCA mark, no FDA clearance. It does
+                not diagnose or treat, and it does not set a dose: the ISF, ICR and basal changes it proposes
+                are dosing-related output, which most markets regulate as a medical device. Every projection
+                is a model output built on incomplete data.
               </p>
               <p>
                 If you are considering a change, bring the comparison to your diabetes team, change
@@ -465,11 +466,12 @@ export default function Landing() {
           <a href="#safety" onClick={jump('safety')}>
             Safety
           </a>
+          <a href="https://erdalbirinci.github.io/SokeriLabs/">Sokeri Labs</a>
           <span>MIT licensed</span>
         </div>
         <p className="footer-fine">
-          Not a medical device. No CGM data leaves your browser. Built with React, TypeScript and
-          one very deliberate 5-minute grid.
+          Not a certified medical device — no CE mark under Regulation (EU) 2017/745, no UKCA mark, no FDA clearance. No CGM data leaves your browser. Built with React,
+          TypeScript and one very deliberate 5-minute grid.
         </p>
       </footer>
     </div>

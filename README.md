@@ -299,7 +299,7 @@ Hash routing keeps deep links working without server-side rewrites: `/#/app` ope
 
 - CGM files are read with the browser `File` API and parsed in memory. Nothing is sent to a server.
 - There is no account, no analytics, no telemetry and no service worker cache of your health data.
-- The only external request is the Google Fonts stylesheet used for Fraunces and Inter. No health data is included in it. For a fully offline deployment, self-host the fonts and remove the `<link>` from `index.html`.
+- There is no third-party request at all. Fraunces and Inter are self-hosted variable fonts in `src/fonts/`, covered by the SIL Open Font License notices in `public/fonts/`, so the page loads nothing from another origin.
 - Closing the tab discards the imported dataset. The app does not write it to `localStorage`.
 
 ---
@@ -335,3 +335,12 @@ SokeriTune is for education and exploration. Do not change insulin doses based o
 MIT © 2026 Erdal Birinci. See [LICENSE](LICENSE).
 
 Built with React, TypeScript, Vite and one very deliberate 5-minute grid.
+
+## Regulatory status
+
+Not a certified medical device: no CE mark under Regulation (EU) 2017/745, no UKCA mark, no FDA clearance, and no clinical evaluation has been
+published. It proposes changes to ISF, ICR and basal from a pharmacokinetic model. Software that supports a dosing decision is regulated as a medical device in the EU
+(MDR Annex VIII rule 11), the UK and the US, and this project has not been certified as one. The full
+position is at <https://erdalbirinci.github.io/SokeriLabs/disclaimer.html>.
+
+Commercial distribution, or supply as part of someone’s care, would make this a medical device in the EU under MDR Annex VIII rule 11 — and in the UK and the US — and would require a conformity assessment and clinical evaluation. It is published as source code for personal, non-commercial use on that basis.

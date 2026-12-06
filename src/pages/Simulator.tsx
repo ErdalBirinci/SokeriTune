@@ -329,8 +329,8 @@ export default function Simulator() {
               </article>
             </div>
             <p className="disclaimer">
-              <strong>Not a medical device.</strong> SokeriTune is an educational simulator. Do not
-              change insulin doses without your diabetes team.
+              <strong>Not a certified medical device.</strong> SokeriTune is an educational simulator — no CE mark under Regulation (EU) 2017/745, no UKCA mark, no FDA clearance.
+              Do not change insulin doses without your diabetes team.
             </p>
           </section>
 
