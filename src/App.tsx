@@ -15,6 +15,13 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <a
+        className="family-link"
+        href="https://erdalbirinci.github.io/SokeriLabs/"
+        aria-label="Sokeri Labs home"
+      >
+        Sokeri Labs
+      </a>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/app" element={<Simulator />} />
