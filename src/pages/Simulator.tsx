@@ -337,6 +337,7 @@ export default function Simulator() {
           <footer className="app-footer">
             <span>© {new Date().getFullYear()} SokeriTune</span>
             <span>Client-side · MIT licensed</span>
+            <a href="https://erdalbirinci.github.io/SokeriLabs/privacy.html">Privacy</a>
             <Link to="/">Back to overview</Link>
           </footer>
         </section>

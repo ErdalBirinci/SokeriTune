@@ -1139,6 +1139,28 @@ button {
   line-height: 1.1;
 }
 
+/* The way back to the family, kept in reach on every route. */
+.family-link {
+  position: fixed;
+  left: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 18px -8px rgba(11, 74, 61, 0.7);
+}
+.family-link:hover {
+  background: var(--green-deep);
+}
+
 .site-footer {
   max-width: 1164px;
   margin: 0 auto;
