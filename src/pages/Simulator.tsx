@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '../components/Logo';
 import GlucoseChart, { type ChartSeries } from '../components/GlucoseChart';
@@ -38,16 +38,56 @@ const MODE_LABEL: Record<string, string> = {
   detected: 'meals detected from CGM',
 };
 
+const STORAGE_KEY = 'sokeritune.scenario.v1';
+
+const clampNumber = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+/** Restores the last scenario without trusting whatever is in storage. */
+function readStoredScenario(baseline: Settings): { draft: Settings; addCorrections: boolean } | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw) as { draft?: Partial<Settings>; addCorrections?: unknown };
+    const draft = data.draft;
+    if (
+      !draft ||
+      ![draft.isf, draft.icr, draft.target, draft.diaHours].every(
+        (value) => typeof value === 'number' && Number.isFinite(value),
+      ) ||
+      !Array.isArray(draft.basal) ||
+      draft.basal.length !== baseline.basal.length ||
+      !draft.basal.every((value) => typeof value === 'number' && Number.isFinite(value))
+    ) {
+      return null;
+    }
+    return {
+      draft: {
+        isf: clampNumber(draft.isf as number, 15, 120),
+        icr: clampNumber(draft.icr as number, 3, 24),
+        target: clampNumber(draft.target as number, 90, 150),
+        diaHours: clampNumber(draft.diaHours as number, 3, 6),
+        basal: draft.basal.map((value) => clampNumber(value, 0, 15)),
+      },
+      addCorrections: data.addCorrections !== false,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default function Simulator() {
   const [dataset, setDataset] = useState<Dataset>(() => makeDemoDataset());
-  const [draft, setDraft] = useState<Settings>(() => prepareDataset(dataset).settingsBase);
-  const [addCorrections, setAddCorrections] = useState(true);
+  const prepared = useMemo(() => prepareDataset(dataset), [dataset]);
+  const baseline = prepared.settingsBase;
+  const stored = useMemo(() => readStoredScenario(baseline), [baseline]);
+  const [draft, setDraft] = useState<Settings>(() => stored?.draft ?? baseline);
+  const [addCorrections, setAddCorrections] = useState(() => stored?.addCorrections ?? true);
   const [view, setView] = useState<'profile' | 'day'>('profile');
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [importOpen, setImportOpen] = useState(false);
-
-  const prepared = useMemo(() => prepareDataset(dataset), [dataset]);
-  const baseline = prepared.settingsBase;
+  const [copied, setCopied] = useState(false);
+  const firstDataset = useRef(true);
   const anchor = useMemo(() => startOfLocalDay(Date.now()), []);
   const runner = useMemo(
     () => createRunner(prepared, baseline, { addCorrections }),
@@ -63,10 +103,24 @@ export default function Simulator() {
   );
 
   useEffect(() => {
+    // The saved scenario applies to the first data set. A newly imported set
+    // starts from its own baseline so an old scenario cannot leak into it.
+    if (firstDataset.current) {
+      firstDataset.current = false;
+      return;
+    }
     setDraft(prepared.settingsBase);
     setSelectedDay(null);
     setView('profile');
   }, [prepared]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ draft, addCorrections }));
+    } catch {
+      // Storage can be full or blocked; the simulator still works in memory.
+    }
+  }, [draft, addCorrections]);
 
   const activeDay = selectedDay ?? days[days.length - 1]?.dayStart ?? anchor;
 
@@ -86,6 +140,32 @@ export default function Simulator() {
     () => flattenSegments(segmentsForDay(result.projected, activeDay)),
     [result, activeDay],
   );
+
+  const totalBasal = draft.basal.reduce((sum, value) => sum + value, 0);
+
+  const summaryText = useMemo(
+    () =>
+      [
+        'SokeriTune scenario summary',
+        `Dataset: ${dataset.name}`,
+        `Basal: ${fmtNum(totalBasal, 2)} U/day · ISF ${fmtNum(draft.isf, 1)} mg/dL per U · ICR ${fmtNum(draft.icr, 1)} g per U`,
+        `Target ${fmtNum(draft.target, 0)} mg/dL · DIA ${fmtNum(draft.diaHours, 2)} h · correction doses ${addCorrections ? 'on' : 'off'}`,
+        `Time in range: ${fmtNum(result.metrics.tir, 1)}% (recorded ${fmtNum(runner.metricsObserved.tir, 1)}%)`,
+        `Below 70: ${fmtNum(result.metrics.tbr70, 1)}% · Above 180: ${fmtNum(result.metrics.tar180, 1)}% · GMI ${fmtNum(result.metrics.gmi, 1)}% · CV ${fmtNum(result.metrics.cv, 0)}%`,
+        'Educational estimate only. Confirm any change with your diabetes team.',
+      ].join('\n'),
+    [addCorrections, dataset.name, draft, result.metrics, runner.metricsObserved, totalBasal],
+  );
+
+  const copySummary = async () => {
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   const isProfile = view === 'profile';
   const series: ChartSeries[] = isProfile
@@ -131,6 +211,9 @@ export default function Simulator() {
 
   return (
     <div className="app-page">
+      <a className="skip-link" href="#main">
+        Skip to the simulator
+      </a>
       <header className="site-nav app-nav">
         <Link to="/" className="nav-brand" aria-label="SokeriTune home">
           <Logo compact />
@@ -147,7 +230,52 @@ export default function Simulator() {
         </div>
       </header>
 
-      <main className="workspace">
+      <main className="workspace" id="main" tabIndex={-1}>
+        <div className="page-top page-head">
+          <div>
+            <p className="section-eyebrow">
+              <span className="dot" /> Counterfactual replay
+            </p>
+            <h1>Scenario studio</h1>
+            <p className="page-lead">
+              Every recorded day, re-simulated with your draft settings. The grey line is what
+              happened; the green line is what the same meals and insulin would have produced.
+            </p>
+          </div>
+          <div className="page-head-note">
+            <span className="soft-badge live">
+              <span className="pulse" /> live model
+            </span>
+            <span>{prepared.sampleCount.toLocaleString('en-US')} readings · 5-min grid</span>
+            <div className="page-actions">
+              <button className="ghost-button small" type="button" onClick={() => void copySummary()}>
+                {copied ? 'Summary copied' : 'Copy summary'}
+              </button>
+              <button className="ghost-button small" type="button" onClick={() => window.print()}>
+                Print
+              </button>
+            </div>
+            <span className="sr-only" aria-live="polite">
+              {copied ? 'Scenario summary copied to the clipboard.' : ''}
+            </span>
+          </div>
+        </div>
+
+        <div className="mobile-summary" aria-label="Current scenario totals">
+          <span>
+            <small>Time in range</small>
+            <strong>{fmtNum(result.metrics.tir, 1)}%</strong>
+          </span>
+          <span>
+            <small>Below 70</small>
+            <strong>{fmtNum(result.metrics.tbr70, 1)}%</strong>
+          </span>
+          <span>
+            <small>Basal</small>
+            <strong>{fmtNum(totalBasal, 1)} U</strong>
+          </span>
+        </div>
+
         <aside className="workspace-side">
           <section className="panel dataset-card">
             <div className="panel-head">
@@ -201,25 +329,6 @@ export default function Simulator() {
         </aside>
 
         <section className="workspace-main">
-          <div className="page-head">
-            <div>
-              <p className="section-eyebrow">
-                <span className="dot" /> Counterfactual replay
-              </p>
-              <h1>Scenario studio</h1>
-              <p className="page-lead">
-                Every recorded day, re-simulated with your draft settings. The grey line is what
-                happened; the green line is what the same meals and insulin would have produced.
-              </p>
-            </div>
-            <div className="page-head-note">
-              <span className="soft-badge live">
-                <span className="pulse" /> live model
-              </span>
-              <span>{prepared.sampleCount.toLocaleString('en-US')} readings · 5-min grid</span>
-            </div>
-          </div>
-
           <MetricsRow observed={runner.metricsObserved} projected={result.metrics} />
 
           <section className="panel chart-panel">
@@ -338,10 +447,65 @@ export default function Simulator() {
             <span>© {new Date().getFullYear()} SokeriTune</span>
             <span>Client-side · MIT licensed</span>
             <a href="https://erdalbirinci.github.io/SokeriLabs/privacy.html">Privacy</a>
+            <a href="https://erdalbirinci.github.io/SokeriLabs/">Sokeri Labs</a>
             <Link to="/">Back to overview</Link>
           </footer>
         </section>
       </main>
+
+      <section className="print-summary" aria-label="Printable scenario summary">
+        <p className="print-kicker">SokeriTune · scenario summary</p>
+        <h2>{dataset.name}</h2>
+        <p className="print-date">
+          {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+        </p>
+        <dl>
+          <div>
+            <dt>Basal</dt>
+            <dd>{fmtNum(totalBasal, 2)} U/day</dd>
+          </div>
+          <div>
+            <dt>ISF</dt>
+            <dd>{fmtNum(draft.isf, 1)} mg/dL per U</dd>
+          </div>
+          <div>
+            <dt>ICR</dt>
+            <dd>{fmtNum(draft.icr, 1)} g per U</dd>
+          </div>
+          <div>
+            <dt>Target</dt>
+            <dd>{fmtNum(draft.target, 0)} mg/dL</dd>
+          </div>
+          <div>
+            <dt>Duration of insulin action</dt>
+            <dd>{fmtNum(draft.diaHours, 2)} h</dd>
+          </div>
+          <div>
+            <dt>Correction doses</dt>
+            <dd>{addCorrections ? 'On' : 'Off'}</dd>
+          </div>
+          <div>
+            <dt>Time in range</dt>
+            <dd>{fmtNum(result.metrics.tir, 1)}% (recorded {fmtNum(runner.metricsObserved.tir, 1)}%)</dd>
+          </div>
+          <div>
+            <dt>Below 70 / above 180</dt>
+            <dd>
+              {fmtNum(result.metrics.tbr70, 1)}% / {fmtNum(result.metrics.tar180, 1)}%
+            </dd>
+          </div>
+          <div>
+            <dt>GMI / variability</dt>
+            <dd>
+              {fmtNum(result.metrics.gmi, 1)}% / {fmtNum(result.metrics.cv, 0)}%
+            </dd>
+          </div>
+        </dl>
+        <p className="print-note">
+          Educational estimate only. This is not a medical device, and no setting should change
+          without your diabetes team.
+        </p>
+      </section>
 
       <ImportDialog
         open={importOpen}

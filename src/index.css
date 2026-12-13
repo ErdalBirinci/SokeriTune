@@ -2600,3 +2600,199 @@ button {
     font-size: 9.5px;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Scenario controls, saved state and print                           */
+/* ------------------------------------------------------------------ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 16px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--green-deep);
+  color: #fff;
+  font-size: 13px;
+  transition: top 0.18s ease;
+}
+
+.skip-link:focus-visible {
+  top: 12px;
+}
+
+.page-top {
+  grid-column: 1 / -1;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.page-actions .ghost-button {
+  min-height: 34px;
+}
+
+.mobile-summary {
+  display: none;
+}
+
+.print-summary {
+  display: none;
+}
+
+@media (max-width: 1120px) {
+  .mobile-summary {
+    grid-column: 1 / -1;
+    position: sticky;
+    top: 64px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(12px);
+  }
+
+  .mobile-summary span {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .mobile-summary small {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .mobile-summary strong {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .page-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 760px) {
+  /* The family pill floats over the footer; reserve its height here. */
+  .site-footer {
+    padding-bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+}
+
+@media print {
+  .site-nav,
+  .workspace-side,
+  .autotune-panel,
+  .method-panel,
+  .app-footer,
+  .mobile-summary,
+  .family-link,
+  .page-actions,
+  .skip-link {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .workspace {
+    display: block;
+    padding: 0;
+    max-width: none;
+  }
+
+  .page-top {
+    display: block;
+    padding: 0 0 12px;
+  }
+
+  .chart-panel,
+  .metrics-row {
+    break-inside: avoid;
+  }
+
+  .print-summary {
+    display: block;
+    max-width: 720px;
+    margin: 20px auto 0;
+    padding-top: 18px;
+    border-top: 1px solid #ccc;
+    font-size: 12px;
+  }
+
+  .print-summary h2 {
+    font-size: 1.7rem;
+    margin-bottom: 2px;
+  }
+
+  .print-kicker {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #555;
+  }
+
+  .print-date {
+    color: #555;
+    margin-bottom: 14px;
+  }
+
+  .print-summary dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 24px;
+    margin: 0;
+  }
+
+  .print-summary dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e2e2e2;
+  }
+
+  .print-summary dt {
+    color: #555;
+  }
+
+  .print-summary dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .print-note {
+    margin-top: 16px;
+    color: #555;
+  }
+}
