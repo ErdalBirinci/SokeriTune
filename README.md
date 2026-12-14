@@ -34,6 +34,7 @@ SokeriTune replays 14–30 days of CGM history through a pharmacokinetic insulin
 - [Project structure](#project-structure)
 - [Deployment](#deployment)
 - [Privacy](#privacy)
+- [Sources](#sources)
 - [Limitations](#limitations)
 - [Safety](#safety)
 - [License](#license)
@@ -303,6 +304,20 @@ Hash routing keeps deep links working without server-side rewrites: `/#/app` ope
 - Closing the tab discards the imported dataset. The app does not write it to `localStorage`.
 
 ---
+
+## Sources
+
+The settings a reader tries — ISF, ICR, correction target and basal profile — are the reader's own,
+and no guideline fixes them. What the model does come from:
+
+- Walsh J, Roberts R. *Pumping Insulin*, 5th edition — rapid insulin action curves, peak and
+  duration of insulin action. 2018. <https://www.diabetesnet.com/pumping-insulin-5th-edition>
+- 6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes—2026 —
+  the 70–180 mg/dL target band. *Diabetes Care* 49 (Suppl 1). 2026.
+  <https://doi.org/10.2337/dc26-S006>
+
+Last checked against those documents on 14 December 2026. An educational estimate, never a
+prescription.
 
 ## Limitations
 
